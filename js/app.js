@@ -1,0 +1,3 @@
+const clockEl=document.getElementById("clock");function clk(){clockEl.textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}clk();setInterval(clk,1000);
+document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(b.dataset.screen).classList.add('active');});
+setInterval(()=>{const rpm=2000+Math.floor(Math.random()*3000);document.getElementById('rpmVal').textContent=rpm;document.getElementById('trpm').textContent=rpm;document.getElementById('rpmArc').style.strokeDashoffset=597-(rpm/7000)*450;},1000);

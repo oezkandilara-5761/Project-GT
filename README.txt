@@ -1,0 +1,1 @@
+Project GT v1.0 Alpha. Eigenes Bild als assets/wallpaper.jpg einsetzen.

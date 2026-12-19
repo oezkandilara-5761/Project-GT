@@ -93,6 +93,63 @@ if (aiStatus) {
 }
 
 function sendAIMessage() {
+    if (!aiInput || !aiResponse) return;
+
+    const message = aiInput.value.trim();
+
+    if (!message) return;
+
+    // Nachrichtenverlauf beim ersten Aufruf vorbereiten
+    if (!aiResponse.dataset.chatReady) {
+        aiResponse.textContent = "";
+        aiResponse.dataset.chatReady = "true";
+        aiResponse.style.maxHeight = "220px";
+        aiResponse.style.overflowY = "auto";
+    }
+
+    function addMessage(sender, text, color) {
+        const bubble = document.createElement("div");
+
+        bubble.style.background = color;
+        bubble.style.padding = "12px";
+        bubble.style.marginBottom = "10px";
+        bubble.style.borderRadius = "12px";
+        bubble.style.whiteSpace = "pre-wrap";
+        bubble.style.overflowWrap = "anywhere";
+
+        const title = document.createElement("strong");
+        title.textContent = sender;
+
+        const content = document.createElement("div");
+        content.textContent = text;
+        content.style.marginTop = "6px";
+
+        const time = document.createElement("small");
+        time.textContent = new Date().toLocaleTimeString(
+            "de-DE",
+            { hour: "2-digit", minute: "2-digit" }
+        );
+        time.style.display = "block";
+        time.style.marginTop = "6px";
+        time.style.opacity = "0.7";
+
+        bubble.append(title, content, time);
+        aiResponse.appendChild(bubble);
+        aiResponse.scrollTop = aiResponse.scrollHeight;
+    }
+
+    addMessage("DU", message, "#12375b");
+
+    addMessage(
+        "BMW AI CONTROL",
+        "Deine Nachricht wurde empfangen.\n" +
+        "Die echte KI-Verbindung ist noch nicht eingerichtet.",
+        "#17243b"
+    );
+
+    aiInput.value = "";
+}
+
 
     if (!aiInput || !aiResponse) return;
 

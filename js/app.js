@@ -150,29 +150,6 @@ function sendAIMessage() {
     aiInput.value = "";
 }
 
-
-    if (!aiInput || !aiResponse) return;
-
-    const message = aiInput.value.trim();
-
-    if (!message) {
-        aiResponse.textContent =
-            "Bitte gib zuerst eine Frage ein.";
-        return;
-    }
-
-    // Noch keine echte KI-Verbindung
-    aiResponse.textContent =
-        "Deine Frage: " + message +
-        "\n\nBMW AI Control hat deine Eingabe erkannt. " +
-        "Die Verbindung zu ChatGPT und Ollama " +
-        "wird in einer späteren Version eingerichtet.";
-
-    aiResponse.style.whiteSpace = "pre-line";
-
-    aiInput.value = "";
-}
-
 if (aiSend) {
     aiSend.addEventListener("click", sendAIMessage);
 }

@@ -76,3 +76,54 @@ function updateDemoRPM() {
 
 updateDemoRPM();
 setInterval(updateDemoRPM, 1000);
+
+// =====================================
+// PROJECT GT - AI CONTROL
+// Version 1.1
+// =====================================
+
+const aiInput = document.getElementById("aiInput");
+const aiSend = document.getElementById("aiSend");
+const aiResponse = document.getElementById("aiResponse");
+const aiStatus = document.getElementById("aiStatus");
+
+// KI befindet sich noch im Entwicklungsmodus
+if (aiStatus) {
+    aiStatus.textContent = "KI-Status: Demo-Modus";
+}
+
+function sendAIMessage() {
+
+    if (!aiInput || !aiResponse) return;
+
+    const message = aiInput.value.trim();
+
+    if (!message) {
+        aiResponse.textContent =
+            "Bitte gib zuerst eine Frage ein.";
+        return;
+    }
+
+    // Noch keine echte KI-Verbindung
+    aiResponse.textContent =
+        "Deine Frage: " + message +
+        "\n\nBMW AI Control hat deine Eingabe erkannt. " +
+        "Die Verbindung zu ChatGPT und Ollama " +
+        "wird in einer späteren Version eingerichtet.";
+
+    aiResponse.style.whiteSpace = "pre-line";
+
+    aiInput.value = "";
+}
+
+if (aiSend) {
+    aiSend.addEventListener("click", sendAIMessage);
+}
+
+if (aiInput) {
+    aiInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            sendAIMessage();
+        }
+    });
+}

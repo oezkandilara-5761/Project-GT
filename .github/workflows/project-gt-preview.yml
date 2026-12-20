@@ -32,7 +32,7 @@ jobs:
           path: development
           persist-credentials: false
 
-   - name: Update preview files
+      - name: Update preview files
         run: |
           mkdir -p website/preview
           find website/preview -mindepth 1 -maxdepth 1 -exec rm -rf {} +
@@ -50,5 +50,6 @@ jobs:
           git add preview
           if ! git diff --cached --quiet; then
             git commit -m "Update Project GT development preview"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi

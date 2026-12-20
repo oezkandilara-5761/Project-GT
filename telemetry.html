@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BMW 220i F46 · M-Performance Ultimate Telemetry</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --card: #111622;
+      --border: #232f46;
+      --bmw-blue: #1c69d4;
+      --bmw-cyan: #38bdf8;
+      --bmw-red: #e02424;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; user-select: none; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 14px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      transition: box-shadow 0.1s;
+    }
+    body.shift-flash {
+      box-shadow: inset 0 0 45px rgba(224, 36, 36, 0.9);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.6px; }
+    .m-stripes { display: flex; height: 15px; width: 16px; transform: skewX(-18deg); }
+    .m-stripes span { flex: 1; }
+    .m-stripes span:nth-child(1) { background: #38bdf8; }
+    .m-stripes span:nth-child(2) { background: #1d4ed8; }
+    .m-stripes span:nth-child(3) { background: #dc2626; }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--bmw-blue); color: #fff; border-color: var(--bmw-blue); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button.action {
+      background: var(--bmw-blue);
+      color: white;
+      border: none;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #1e293b; border: 1px solid var(--border); }
+    button.danger { background: var(--bmw-red); }
+    button.rec-active { background: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .status { font-size: 0.78rem; color: var(--muted); }
+    .status.connected { color: var(--ok); font-weight: 700; }
+    .status.demo { color: var(--warn); font-weight: 700; }
+
+    .rpm-box {
+      margin: 8px 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+    }
+    .rpm-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .rpm-num { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .led-strip { display: grid; grid-template-columns: repeat(28, 1fr); gap: 2px; height: 12px; }
+    .led { background: #1e293b; border-radius: 2px; transition: background 0.05s; }
+    .led.on-blue { background: #1c69d4; box-shadow: 0 0 6px #1c69d4; }
+    .led.on-cyan { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    .led.on-warn { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .led.on-red  { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+
+    .tab-content { flex: 1; display: none; min-height: 0; }
+    .tab-content.active { display: grid; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 92px;
+    }
+    .c-title { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.8px; font-weight: 700; }
+    .c-val { font-size: 1.85rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .c-unit { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .c-sub { font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; }
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bmw-red); }
+
+    /* Breites Android-Display im BMW (ab 700px Breite) */
+    .grid-sport { grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .grid-graph { grid-template-columns: 1fr; min-height: 240px; }
+    .grid-drag  { grid-template-columns: repeat(4, 1fr); gap: 10px; align-content: start; }
+    .grid-diag  { grid-template-columns: 1.1fr 1.9fr; gap: 10px; }
+
+    @media (max-width: 700px) {
+      .grid-sport { grid-template-columns: repeat(2, 1fr); }
+      .grid-drag  { grid-template-columns: repeat(2, 1fr); }
+      .grid-diag  { grid-template-columns: 1fr; }
+    }
+
+    .gauge-bar { width: 100%; height: 8px; background: #090d16; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .gauge-fill-ps { height: 100%; width: 0%; background: linear-gradient(90deg, #1c69d4, #38bdf8); transition: width 0.1s; }
+    .gauge-fill-nm { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.1s; }
+
+    canvas { width: 100%; height: 100%; min-height: 220px; display: block; border-radius: 8px; background: #090d16; border: 1px solid var(--border); }
+    .speed-hero { font-size: 2.5rem; font-weight: 900; color: var(--bmw-cyan); font-variant-numeric: tabular-nums; }
+
+    .diag-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .mini-stat { background: #0b0f19; padding: 8px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.82rem; }
+    .dtc-box {
+      background: #090d16; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; overflow-y: auto; font-family: monospace; font-size: 0.85rem; line-height: 1.5; flex: 1; margin: 8px 0; min-height: 120px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="m-stripes"><span></span><span></span><span></span></div>
+      <span>220i F46 · M-TELEMETRY</span>
+    </div>
+
+    <div class="controls">
+      <span id="statusText" class="status">Getrennt</span>
+      <button id="btnDemo" type="button" class="action secondary">Stand-Demo</button>
+      <button id="btnRec" type="button" class="action secondary" title="CSV Blackbox">REC</button>
+      <button id="btnConnect" type="button" class="action">Carly Connect</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button type="button" class="tab-btn active" data-tab="sport" onclick="switchTab('sport', this)">Sportanzeigen</button>
+      <button type="button" class="tab-btn" data-tab="graph" onclick="switchTab('graph', this)">Live-Graph</button>
+      <button type="button" class="tab-btn" data-tab="drag" onclick="switchTab('drag', this)">Drag-Timer</button>
+      <button type="button" class="tab-btn" data-tab="diag" onclick="switchTab('diag', this)">B48 Health &amp; DTC</button>
+    </div>
+  </header>
+
+  <div class="rpm-box">
+    <div class="rpm-top">
+      <span class="c-title">B48B20 Turbo · Gang <strong id="gearEst" style="color:#38bdf8;">N</strong></span>
+      <div>
+        <span style="font-size:0.8rem; color:var(--muted); margin-right:10px;">Last: <strong id="loadVal">0</strong>%</span>
+        <span id="rpmVal" class="rpm-num">0</span> <span class="c-unit">U/min</span>
+      </div>
+    </div>
+    <div id="ledStrip" class="led-strip"></div>
+  </div>
+
+  <!-- TAB 1: SPORTANZEIGEN -->
+  <div id="tab-sport" class="tab-content grid-sport active">
+    <div class="card">
+      <div class="c-title">Leistung (Echtzeit)</div>
+      <div><span id="psVal" class="c-val">0</span> <span class="c-unit">PS</span></div>
+      <div class="gauge-bar"><div id="psBar" class="gauge-fill-ps"></div></div>
+      <div class="c-sub"><span>Peak: <strong id="psPeak">0</strong> PS</span><span>Serie: 192 PS</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Drehmoment (Echtzeit)</div>
+      <div><span id="nmVal" class="c-val">0</span> <span class="c-unit">Nm</span></div>
+      <div class="gauge-bar"><div id="nmBar" class="gauge-fill-nm"></div></div>
+      <div class="c-sub"><span>Peak: <strong id="nmPeak">0</strong> Nm</span><span>Serie: 280 Nm</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Ladedruck (Relativ)</div>
+      <div><span id="boostVal" class="c-val">0.00</span> <span class="c-unit">bar</span></div>
+      <div class="c-sub"><span>Peak: <strong id="boostPeak">0.00</strong> bar</span><span id="baroText">101 kPa</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Motoröl &amp; Wasser</div>
+      <div><span id="oilVal" class="c-val">--</span> <span id="tempUnit" class="c-unit">°C Öl</span></div>
+      <div class="c-sub"><span id="oilStatus">Nicht geprüft</span><span>H₂O: <strong id="coolantVal">--</strong>°C</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Getriebeöl (Automatik)</div>
+      <div><span id="transVal" class="c-val">--</span> <span class="c-unit">°C</span></div>
+      <div class="c-sub"><span id="transStatus">Aisin Automatik</span><span>Soll: 60–95°C</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Ansaugluft (IAT)</div>
+      <div><span id="iatVal" class="c-val">--</span> <span class="c-unit">°C</span></div>
+      <div class="c-sub"><span>Drossel: <strong id="thrVal">0</strong>%</span><span id="speedText">0 km/h</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Verbrauch (Live / Trip)</div>
+      <div><span id="fuelInstVal" class="c-val">--.-</span> <span class="c-unit">l/100</span></div>
+      <div class="c-sub"><span>Ø <strong id="fuelAvgVal">--.-</strong> l/100</span><span id="mafText">MAF: -- g/s</span></div>
+    </div>
+
+    <div class="card">
+      <div class="c-title">Bordspannung</div>
+      <div><span id="voltVal" class="c-val">--.-</span> <span class="c-unit">V</span></div>
+      <div class="c-sub"><span id="voltStatus">Keine Messdaten</span><span>Soll: 12.2–14.8 V</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: LIVE-GRAPH -->
+  <div id="tab-graph" class="tab-content grid-graph">
+    <div class="card" style="padding:8px;">
+      <div class="c-sub" style="margin-bottom:6px;">
+        <span class="c-title">RPM &amp; Ladedruck (nur echte/Stand-Demo-Messpunkte)</span>
+        <span>Punkte: <strong id="graphCount">0</strong></span>
+      </div>
+      <canvas id="telemetryCanvas" width="1200" height="320"></canvas>
+    </div>
+  </div>
+
+  <!-- TAB 3: DRAG-TIMER -->
+  <div id="tab-drag" class="tab-content grid-drag">
+    <div class="card">
+      <div class="c-title">Geschwindigkeit</div>
+      <div id="dragSpeed" class="speed-hero">0</div>
+      <div class="c-sub"><span>km/h</span><span>Stand-Modus gesperrt</span></div>
+    </div>
+    <div class="card">
+      <div class="c-title">0–100 km/h</div>
+      <div id="timer0100" class="c-val">--.-- s</div>
+      <div class="c-sub"><span>Nur mit Live-GPS/OBD</span></div>
+    </div>
+    <div class="card">
+      <div class="c-title">100–200 km/h</div>
+      <div id="timer100200" class="c-val">--.-- s</div>
+      <div class="c-sub"><span>Deaktiviert im Stand</span></div>
+    </div>
+    <div class="card">
+      <div class="c-title">Steuerung</div>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <button id="btnResetDrag" type="button" class="action secondary" onclick="resetDrag()">Reset</button>
+      </div>
+      <div class="c-sub"><span>Keine simulierten Fahrten</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: B48 HEALTH & DTC -->
+  <div id="tab-diag" class="tab-content grid-diag">
+    <div class="card">
+      <div class="c-title">Statusübersicht (Nur Lesen)</div>
+      <div class="diag-metrics">
+        <div class="mini-stat">Motor: <strong>Nicht geprüft</strong></div>
+        <div class="mini-stat">Getriebe: <strong>Nicht geprüft</strong></div>
+        <div class="mini-stat">OBD / ENET: <strong>Nicht verbunden</strong></div>
+        <div class="mini-stat">Fehlerspeicher: <strong>Nicht ausgelesen</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="c-title">Diagnoseprotokoll</div>
+      <div id="dtcLog" class="dtc-box">[INFO] Lesender Modus aktiv. Keine erfundenen Live-Fahrwerte.</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="action secondary" onclick="clearDtcLog()">Log leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LED_COUNT = 28;
+    const state = {
+      mode: 'disconnected', // 'disconnected' | 'stand_demo' | 'connected'
+      recording: false,
+      logs: [],
+      history: [],
+      peaks: { ps: 0, nm: 0, boost: 0 }
+    };
+
+    const ledStrip = document.getElementById('ledStrip');
+    for (let i = 0; i < LED_COUNT; i++) {
+      const div = document.createElement('div');
+      div.className = 'led';
+      ledStrip.appendChild(div);
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.add('active');
+      if (tabName === 'graph') drawGraph();
+    }
+
+    function appendLog(msg) {
+      const box = document.getElementById('dtcLog');
+      const time = new Date().toLocaleTimeString('de-DE');
+      box.textContent += `\n[${time}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearDtcLog() {
+      document.getElementById('dtcLog').textContent = '[INFO] Protokoll geleert.';
+    }
+
+    function resetDrag() {
+      document.getElementById('timer0100').textContent = '--.-- s';
+      document.getElementById('timer100200').textContent = '--.-- s';
+      appendLog('Drag-Timer zurückgesetzt.');
+    }
+
+    function renderLeds(rpm) {
+      const activeCount = Math.min(LED_COUNT, Math.round((rpm / 7000) * LED_COUNT));
+      const leds = ledStrip.children;
+      for (let i = 0; i < leds.length; i++) {
+        leds[i].className = 'led';
+        if (i < activeCount) {
+          if (i < 10) leds[i].classList.add('on-blue');
+          else if (i < 18) leds[i].classList.add('on-cyan');
+          else if (i < 24) leds[i].classList.add('on-warn');
+          else leds[i].classList.add('on-red');
+        }
+      }
+    }
+
+    function applyTelemetry(data) {
+      // Im Stand-Demo-Modus sind Fahrwerte strikt gesperrt
+      const speed = state.mode === 'stand_demo' ? 0 : (data.speed ?? 0);
+      const gear = state.mode === 'stand_demo' ? 'N' : (data.gear ?? 'N');
+      const rpm = data.rpm ?? 0;
+      const ps = data.ps ?? 0;
+      const nm = data.nm ?? 0;
+      const boost = data.boost ?? 0;
+
+      document.getElementById('rpmVal').textContent = rpm;
+      document.getElementById('gearEst').textContent = gear;
+      document.getElementById('loadVal').textContent = data.load ?? 0;
+      document.getElementById('speedText').textContent = `${speed} km/h`;
+      document.getElementById('dragSpeed').textContent = speed;
+
+      document.getElementById('psVal').textContent = ps;
+      document.getElementById('nmVal').textContent = nm;
+      document.getElementById('boostVal').textContent = boost.toFixed(2);
+
+      state.peaks.ps = Math.max(state.peaks.ps, ps);
+      state.peaks.nm = Math.max(state.peaks.nm, nm);
+      state.peaks.boost = Math.max(state.peaks.boost, boost);
+
+      document.getElementById('psPeak').textContent = state.peaks.ps;
+      document.getElementById('nmPeak').textContent = state.peaks.nm;
+      document.getElementById('boostPeak').textContent = state.peaks.boost.toFixed(2);
+
+      document.getElementById('psBar').style.width = `${Math.min(100, (ps / 250) * 100)}%`;
+      document.getElementById('nmBar').style.width = `${Math.min(100, (nm / 350) * 100)}%`;
+
+      document.getElementById('oilVal').textContent = data.oil ?? '--';
+      document.getElementById('coolantVal').textContent = data.coolant ?? '--';
+      document.getElementById('transVal').textContent = data.trans ?? '--';
+      document.getElementById('iatVal').textContent = data.iat ?? '--';
+      document.getElementById('thrVal').textContent = data.throttle ?? 0;
+      document.getElementById('voltVal').textContent = data.volt !== undefined ? data.volt.toFixed(1) : '--.-';
+      document.getElementById('oilStatus').textContent = data.oilStatus ?? 'Nicht geprüft';
+      document.getElementById('voltStatus').textContent = data.volt !== undefined ? 'Stand-Demo' : 'Keine Messdaten';
+
+      renderLeds(rpm);
+
+      state.history.push({ ts: Date.now(), rpm, boost });
+      if (state.history.length > 120) state.history.shift();
+      document.getElementById('graphCount').textContent = state.history.length;
+
+      if (state.recording) {
+        state.logs.push([new Date().toISOString(), state.mode, rpm, speed, ps, nm, boost.toFixed(2)].join(';'));
+      }
+      if (document.getElementById('tab-graph').classList.contains('active')) drawGraph();
+    }
+
+    function drawGraph() {
+      const canvas = document.getElementById('telemetryCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (state.history.length < 2) return;
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      state.history.forEach((pt, idx) => {
+        const x = (idx / (state.history.length - 1)) * canvas.width;
+        const y = canvas.height - Math.min(1, pt.rpm / 7000) * (canvas.height - 20) - 10;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    let demoTimer = null;
+    const statusEl = document.getElementById('statusText');
+    const btnDemo = document.getElementById('btnDemo');
+    const btnRec = document.getElementById('btnRec');
+    const btnConnect = document.getElementById('btnConnect');
+
+    btnDemo.addEventListener('click', () => {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+        state.mode = 'disconnected';
+        statusEl.textContent = 'Getrennt';
+        statusEl.className = 'status';
+        btnDemo.textContent = 'Stand-Demo';
+        appendLog('Stand-Demo beendet.');
+        return;
+      }
+      state.mode = 'stand_demo';
+      statusEl.textContent = 'Stand-Demo (0 km/h)';
+      statusEl.className = 'status demo';
+      btnDemo.textContent = 'Demo Stop';
+      appendLog('Stand-Demo gestartet: nur Leerlauf-Simulation, keine Fahrwerte.');
+
+      demoTimer = setInterval(() => {
+        const idleRpm = 780 + Math.round((Math.random() - 0.5) * 40);
+        applyTelemetry({
+          speed: 0,
+          gear: 'N',
+          rpm: idleRpm,
+          load: 18,
+          ps: 0,
+          nm: 0,
+          boost: 0,
+          oil: 88,
+          coolant: 90,
+          trans: 64,
+          iat: 22,
+          throttle: 0,
+          volt: 14.3,
+          oilStatus: 'Stand-Demo'
+        });
+      }, 600);
+    });
+
+    btnRec.addEventListener('click', () => {
+      if (!state.recording) {
+        state.recording = true;
+        state.logs = ['timestamp;mode;rpm;speed;ps;nm;boost'];
+        btnRec.classList.add('rec-active');
+        appendLog('CSV-Aufzeichnung gestartet.');
+      } else {
+        state.recording = false;
+        btnRec.classList.remove('rec-active');
+        const blob = new Blob([state.logs.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'f46_telemetry_log.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        appendLog(`CSV exportiert (${state.logs.length - 1} Zeilen).`);
+      }
+    });
+
+    btnConnect.addEventListener('click', () => {
+      appendLog('Direkte Carly-/OBD-Bridge im Browser noch nicht angebunden (nur lesendes Interface vorgesehen).');
+    });
+  </script>
+</body>
+</html>

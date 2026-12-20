@@ -32,11 +32,12 @@ jobs:
           path: development
           persist-credentials: false
 
-      - name: Update preview files
+   - name: Update preview files
         run: |
           mkdir -p website/preview
           find website/preview -mindepth 1 -maxdepth 1 -exec rm -rf {} +
           cp -R development/index.html website/preview/
+          cp -R development/telemetry.html website/preview/
           cp -R development/css website/preview/
           cp -R development/js website/preview/
           cp -R development/assets website/preview/

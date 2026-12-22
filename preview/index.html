@@ -7,87 +7,52 @@
 <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
+
 <div id="boot" class="boot">
- <div class="logo">PROJECT GT</div>
- <div class="edition">F46 PERFORMANCE EDITION</div>
+  <div class="logo">PROJECT GT</div>
+  <div class="edition">F46 PERFORMANCE EDITION</div>
 </div>
+
 <div class="bg"></div>
+
 <div class="app">
+
 <header>
- <div><h1>PROJECT GT</h1><span>BMW F46 220i • B48</span></div>
- <div id="clock"></div>
+  <div>
+    <h1>PROJECT GT</h1>
+    <span>BMW F46 220i • B48</span>
+  </div>
+  <div id="clock"></div>
 </header>
 
+<!-- DRIVE DASHBOARD -->
 <section id="drive" class="screen active">
- <div class="cluster">
-  <div class="gauge"><svg viewBox="0 0 240 240"><circle class="base" cx="120" cy="120" r="95"/><circle id="speedArc" class="arc speed" cx="120" cy="120" r="95"/></svg><div class="center"><div id="speedVal" class="big">102</div><div>km/h</div></div></div>
-  <div class="hub">
-    <div class="gear" id="gear">D5</div>
-    <div class="cards">
-      <div class="card"><span>POWER</span><b>74 PS</b></div>
-      <div class="card"><span>TORQUE</span><b>198 Nm</b></div>
-      <div class="card"><span>BOOST</span><b>0.62 bar</b></div>
-      <div class="card"><span>OIL</span><b>101°C</b></div>
+  <div class="cluster">
+
+    <!-- GESCHWINDIGKEIT -->
+    <div class="gauge">
+      <svg viewBox="0 0 240 240">
+        <circle class="base" cx="120" cy="120" r="95"/>
+        <circle id="speedArc" class="arc speed"
+                cx="120" cy="120" r="95"/>
+      </svg>
+
+      <div class="center">
+        <div id="speedVal" class="big">--</div>
+        <div>km/h</div>
+      </div>
     </div>
-  </div>
-  <div class="gauge"><svg viewBox="0 0 240 240"><circle class="base" cx="120" cy="120" r="95"/><circle id="rpmArc" class="arc rpm" cx="120" cy="120" r="95"/></svg><div class="center"><div id="rpmVal" class="big">2450</div><div>RPM</div></div></div>
- </div>
-</section>
 
-<section id="telemetry" class="screen">
- <div class="grid">
-  <div class="tile">RPM<b id="trpm">--</b></div>
-  <div class="tile">Boost<b>-- bar</b></div>
-  <div class="tile">Oil<b>-- °C</b></div>
-  <div class="tile">ATF<b>-- °C</b></div>
-  <div class="tile">IAT<b>-- °C</b></div>
-  <div class="tile">Voltage<b>-- V</b></div>
- </div>
-</section>
+    <!-- FAHRZEUGDATEN -->
+    <div class="hub">
 
-<section id="health" class="screen">
- <div class="health">
-  <div class="ok">⚪ Motor: Nicht geprüft</div>
-  <div class="ok">⚪ Getriebe: Nicht geprüft</div>
-  <div class="ok">⚪ Batterie: Keine Messdaten</div>
-  <div class="ok">🔴 OBD: Nicht verbunden</div>
-  <div class="ok">⚪ Fehlerspeicher: Nicht ausgelesen</div>
- </div>
-</section>
+      <div class="gear" id="gear">--</div>
 
- <section id="ai" class="screen">
- <div class="health">
-  <h2>BMW AI CONTROL</h2>
-  <p>Dein intelligenter BMW-Assistent</p>
+      <div class="cards">
 
-  <div class="ok" id="aiStatus">
-   KI-Status: Noch nicht verbunden
-  </div>
+        <div class="card">
+          <span>POWER</span>
+          <b>-- PS</b>
+        </div>
 
-  <div class="ok">
-   <p>Was möchtest du über deinen BMW wissen?</p>
-   <input
-     type="text"
-     id="aiInput"
-     placeholder="Stelle deine Frage..."
-     style="width:100%;padding:14px;margin-top:12px;
-     background:#0d1830;color:white;
-     border:1px solid #00a3ff;border-radius:10px;"
-   >
-   <button id="aiSend" style="margin-top:12px">
-    FRAGE SENDEN
-   </button>
-  </div>
-
-  <div class="ok" id="aiResponse">
-   BMW AI Control ist bereit für die Einrichtung.
-  </div>
- </div>
-</section>
- 
-<nav>
-  <button data-screen="drive">DRIVE</button>
-  <a href="./telemetry.html" class="tab-btn" style="background:#0d1830;color:#fff;border:1px solid rgba(127,223,255,.18);padding:14px 24px;border-radius:12px;font-weight:700;font-size:15px;line-height:1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">TELEMETRY</a>
-  <button data-screen="health">HEALTH</button>
-  <button data-screen="ai">AI CONTROL</button>
-</nav>
+     
